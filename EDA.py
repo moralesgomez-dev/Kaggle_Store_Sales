@@ -12,7 +12,7 @@ from statsmodels.tsa.seasonal import seasonal_decompose
 
 matplotlib.use("Agg")
 
-# ── Paths ────────────────────────────────────────────────────────────────────
+#Paths
 DATA_PATH  = os.path.join(os.path.dirname(__file__), "..", "DATA")
 PLOTS_PATH = os.path.join(os.path.dirname(__file__), "..", "outputs", "plots")
 os.makedirs(PLOTS_PATH, exist_ok=True)
@@ -29,10 +29,10 @@ def _save(filename):
 #Data loading 
 def load_data():
     print("Loading data...")
-    train        = pd.read_csv(os.path.join(DATA_PATH, "train.csv"),        parse_dates=["date"])
-    holidays     = pd.read_csv(os.path.join(DATA_PATH, "holidays_events.csv"), parse_dates=["date"])
-    oil          = pd.read_csv(os.path.join(DATA_PATH, "oil.csv"),          parse_dates=["date"])
-    stores       = pd.read_csv(os.path.join(DATA_PATH, "stores.csv"))
+    train = pd.read_csv(os.path.join(DATA_PATH, "train.csv"),        parse_dates=["date"])
+    holidays = pd.read_csv(os.path.join(DATA_PATH, "holidays_events.csv"), parse_dates=["date"])
+    oil = pd.read_csv(os.path.join(DATA_PATH, "oil.csv"),          parse_dates=["date"])
+    stores = pd.read_csv(os.path.join(DATA_PATH, "stores.csv"))
     transactions = pd.read_csv(os.path.join(DATA_PATH, "transactions.csv"), parse_dates=["date"])
     print("Done.\n")
     return train, holidays, oil, stores, transactions
@@ -40,7 +40,7 @@ def load_data():
 
 #Quick overview
 def quick_overview(train, holidays, oil, stores, transactions):
-    print("=== Quick overview ===")
+    print("Quick overview")
     for name, df in zip(
         ["train", "holidays", "oil", "stores", "transactions"],
         [train, holidays, oil, stores, transactions]
@@ -52,7 +52,7 @@ def quick_overview(train, holidays, oil, stores, transactions):
 
 #Column-level exploration
 def explore_data(df, name="df"):
-    print(f"\n=== explore_data: {name} ===")
+    print(f"\n explore_data: {name}")
     for column in df.columns:
         print(f"\nColumn: {column}")
         print(f"  Datatype      : {df[column].dtype}")
@@ -98,14 +98,13 @@ def plot_sales_distribution(train_panel):
 
 #Calendar analysis
 def add_calendar_features(train_panel):
-    train_panel["year"]      = train_panel["date"].dt.year
-    train_panel["month"]     = train_panel["date"].dt.month
-    train_panel["day"]       = train_panel["date"].dt.day
+    train_panel["year"] = train_panel["date"].dt.year
+    train_panel["month"] = train_panel["date"].dt.month
+    train_panel["day"] = train_panel["date"].dt.day
     train_panel["dayofweek"] = train_panel["date"].dt.dayofweek
     train_panel["dayofyear"] = train_panel["date"].dt.dayofyear
-    train_panel["weekofyear"]= train_panel["date"].dt.isocalendar().week.astype(int)
+    train_panel["weekofyear"] = train_panel["date"].dt.isocalendar().week.astype(int)
     return train_panel
-
 
 def plot_calendar_patterns(train_panel):
     print("[Plot] Calendar patterns")
@@ -218,12 +217,12 @@ def plot_oil_analysis(train_panel, oil):
     plt.title("Daily Oil Price Over Time")
     _save("oil_price_overtime.png")
 
-    train_daily  = train_panel.groupby("date")["sales"].sum().reset_index()
-    oil_daily    = oil.set_index("date").resample("D").ffill().reset_index()
-    merged_oil   = train_daily.merge(oil_daily, on="date", how="left").dropna(subset=["dcoilwtico"])
+    train_daily = train_panel.groupby("date")["sales"].sum().reset_index()
+    oil_daily = oil.set_index("date").resample("D").ffill().reset_index()
+    merged_oil = train_daily.merge(oil_daily, on="date", how="left").dropna(subset=["dcoilwtico"])
 
-    correlation  = merged_oil["sales"].corr(merged_oil["dcoilwtico"])
-    print(f"  Correlation Sales vs Oil Price: {correlation:.4f}")
+    correlation = merged_oil["sales"].corr(merged_oil["dcoilwtico"])
+    print(f"Correlation Sales vs Oil Price: {correlation:.4f}")
 
     plt.figure(figsize=(10, 6))
     sns.scatterplot(data=merged_oil, x="dcoilwtico", y="sales")
